@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cash2Upi — Instant Money Bridge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* ── RESET ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+
+/* ── TOKENS ── */
+:root{
+  --bg:#f6f5f1;
+  --bg2:#ffffff;
+  --bg3:#eeecea;
+  --bg4:#e5e3de;
+  --text:#18160f;
+  --text2:#6b6655;
+  --text3:#a09d8e;
+  --border:#dedad0;
+  --border2:#ccc9bc;
+  --acc:#1a6b3c;        /* deep green — money */
+  --acc2:#22913f;       /* lighter green */
+  --acc-bg:#edf7f0;
+  --acc-text:#145530;
+  --blue:#1d4ed8;
+  --blue-bg:#eff3ff;
+  --blue-text:#1d3fad;
+  --red:#c0392b;
+  --red-bg:#fef1f0;
+  --red-text:#9b2217;
+  --amber:#b45309;
+  --amber-bg:#fefce8;
+  --amber-text:#92400e;
+  --shadow:0 1px 4px rgba(0,0,0,0.07),0 2px 8px rgba(0,0,0,0.04);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.10),0 2px 6px rgba(0,0,0,0.06);
+  --r:10px;
+  --r-sm:7px;
+  --r-lg:16px;
+  --font:'Plus Jakarta Sans',sans-serif;
+  --font-d:'Bricolage Grotesque',sans-serif;
+  --trans:0.17s ease;
+}
+[data-theme=dark]{
+  --bg:#0f0f0d;
+  --bg2:#181815;
+  --bg3:#1f1f1b;
+  --bg4:#262622;
+  --text:#f0ede6;
+  --text2:#a09d8e;
+  --text3:#6b6655;
+  --border:#2c2c26;
+  --border2:#383830;
+  --acc:#2ecc71;
+  --acc2:#27ae60;
+  --acc-bg:#0d1f14;
+  --acc-text:#5edf8e;
+  --blue:#60a5fa;
+  --blue-bg:#0d1836;
+  --blue-text:#93c5fd;
+  --red:#f87171;
+  --red-bg:#210d0d;
+  --red-text:#fca5a5;
+  --amber:#fbbf24;
+  --amber-bg:#1c1400;
+  --amber-text:#fde68a;
+  --shadow:0 1px 4px rgba(0,0,0,0.4);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.5);
+}
+
+/* ── BASE ── */
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5;transition:background var(--trans),color var(--trans)}
+
+/* ── LAYOUT ── */
+.shell{display:flex;min-height:100vh}
+.sidebar{
+  width:230px;flex-shrink:0;
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;
+  z-index:200;transition:transform var(--trans);
+}
+.main{margin-left:230px;flex:1;display:flex;flex-direction:column}
+.topbar{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:11px 24px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+}
+.content{padding:22px 24px;max-width:1080px}
+
+/* ── SIDEBAR ── */
+.s-logo{padding:18px 16px 14px;border-bottom:1px solid var(--border)}
+.s-brand{font-family:var(--font-d);font-size:20px;font-weight:800;color:var(--text)}
+.s-brand span{color:var(--acc)}
+.s-tag{font-size:10px;color:var(--text3);margin-top:1px;letter-spacing:.4px;text-transform:uppercase}
+.nav{padding:8px 0;flex:1;overflow-y:auto}
+.ni{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 16px;width:100%;text-align:left;
+  border:none;background:none;color:var(--text2);
+  font-size:13px;font-weight:500;transition:all var(--trans);
+  position:relative;
+}
+.ni:hover{background:var(--bg3);color:var(--text)}
+.ni.on{color:var(--acc);background:var(--acc-bg)}
+.ni.on::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:18px;background:var(--acc);border-radius:0 3px 3px 0}
+.ni-icon{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.s-foot{border-top:1px solid var(--border);padding:12px}
+.u-pill{display:flex;align-items:center;gap:10px;padding:8px;border-radius:var(--r-sm);cursor:default}
+.av{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--acc-bg);color:var(--acc-text);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;flex-shrink:0;
+}
+.av.lg{width:56px;height:56px;font-size:18px}
+.av.blue{background:var(--blue-bg);color:var(--blue-text)}
+.u-name{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.u-phone{font-size:10px;color:var(--text3)}
+
+/* ── TOPBAR ── */
+.pg-title{font-family:var(--font-d);font-size:16px;font-weight:700}
+.tb-actions{display:flex;gap:7px;align-items:center}
+.ib{
+  width:34px;height:34px;border-radius:var(--r-sm);
+  border:1px solid var(--border);background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;color:var(--text2);transition:all var(--trans);
+  cursor:pointer;
+}
+.ib:hover{background:var(--bg3);color:var(--text)}
+
+/* ── CARDS ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow)}
+.card-sm{padding:14px}
+.ctitle{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:13px}
+
+/* ── STAT CARDS ── */
+.sc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:15px}
+.sc-lbl{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+.sc-val{font-family:var(--font-d);font-size:26px;font-weight:700;margin-top:3px}
+.sc-sub{font-size:11px;color:var(--text3);margin-top:1px}
+
+/* ── GRID ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.col{display:flex;flex-direction:column;gap:14px}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 18px;border-radius:var(--r-sm);
+  font-size:13px;font-weight:600;border:none;
+  transition:all var(--trans);white-space:nowrap;
+}
+.btn-p{background:var(--acc);color:#fff}
+.btn-p:hover{background:var(--acc2)}
+.btn-g{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn-g:hover{background:var(--bg3);color:var(--text)}
+.btn-r{background:var(--red);color:#fff}
+.btn-r:hover{opacity:.88}
+.btn-b{background:var(--blue);color:#fff}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-full{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ── FORM ── */
+.fg{margin-bottom:13px}
+.fl{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px;display:block}
+.fi,.fs{
+  width:100%;padding:9px 12px;
+  border:1px solid var(--border);border-radius:var(--r-sm);
+  background:var(--bg);color:var(--text);
+  font-size:13px;outline:none;transition:border-color var(--trans);
+  appearance:none;
+}
+.fi:focus,.fs:focus{border-color:var(--acc)}
+.fh{font-size:11px;color:var(--text3);margin-top:3px}
+.ferr{font-size:11px;color:var(--red);margin-top:3px;display:none}
+.ferr.show{display:block}
+
+/* ── TAGS / BADGES ── */
+.tag{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:100px;font-size:11px;font-weight:600}
+.tg{background:var(--acc-bg);color:var(--acc-text)}
+.tr{background:var(--red-bg);color:var(--red-text)}
+.ta{background:var(--amber-bg);color:var(--amber-text)}
+.tb2{background:var(--blue-bg);color:var(--blue-text)}
+.tgr{background:var(--bg3);color:var(--text2)}
+
+/* ── TRUST BADGES ── */
+.trust-new{background:var(--bg3);color:var(--text2)}
+.trust-trusted{background:var(--blue-bg);color:var(--blue-text)}
+.trust-verified{background:var(--acc-bg);color:var(--acc-text)}
+
+/* ── TABLE ── */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;padding:9px 12px;text-align:left;border-bottom:1px solid var(--border)}
+td{padding:10px 12px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--bg3)}
+
+/* ── TABS ── */
+.tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:16px}
+.tab{padding:9px 16px;border:none;background:none;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all var(--trans)}
+.tab.on{color:var(--acc);border-bottom-color:var(--acc)}
+
+/* ── DIVIDER ── */
+hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+
+/* ── MODAL ── */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.45);
+  display:flex;align-items:center;justify-content:center;
+  z-index:1000;padding:16px;
+}
+.modal{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:20px;padding:26px;
+  width:100%;max-width:410px;
+  box-shadow:0 20px 60px rgba(0,0,0,.25);
+  animation:mIn .18s ease;
+  position:relative;
+}
+@keyframes mIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:none}}
+.m-close{
+  position:absolute;top:14px;right:14px;
+  background:var(--bg3);border:none;width:28px;height:28px;
+  border-radius:50%;cursor:pointer;font-size:13px;
+  display:flex;align-items:center;justify-content:center;color:var(--text2);
+}
+.m-title{font-family:var(--font-d);font-size:18px;font-weight:700;margin-bottom:4px}
+.m-sub{font-size:13px;color:var(--text2);margin-bottom:16px}
+
+/* ── OTP INPUTS ── */
+.otp-row{display:flex;gap:9px;justify-content:center;margin:14px 0}
+.otp-b{
+  width:46px;height:52px;border:2px solid var(--border);
+  border-radius:var(--r-sm);text-align:center;font-size:22px;font-weight:700;
+  background:var(--bg);color:var(--text);outline:none;
+  transition:border-color var(--trans);
+}
+.otp-b:focus{border-color:var(--acc)}
+
+/* ── CHAT ── */
+.chat-msgs{height:280px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
+.cmsg{max-width:78%;padding:9px 13px;border-radius:12px;font-size:13px;line-height:1.5}
+.cmsg.me{background:var(--acc);color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
+.cmsg.them{background:var(--bg3);color:var(--text);align-self:flex-start;border-bottom-left-radius:3px}
+.ctime{font-size:10px;opacity:.55;margin-top:2px}
+.chat-in{display:flex;gap:7px;padding:10px 12px;border-top:1px solid var(--border)}
+
+/* ── MAP / HEATMAP ── */
+.map-wrap{
+  background:var(--bg3);border-radius:var(--r);
+  overflow:hidden;position:relative;
+}
+.map-grid{display:grid;grid-template-columns:repeat(18,1fr);gap:2px;padding:10px}
+.mc{aspect-ratio:1;border-radius:2px}
+.map-legend{display:flex;gap:12px;padding:8px 10px;font-size:11px;color:var(--text3);border-top:1px solid var(--border)}
+.ml-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:3px;vertical-align:middle}
+
+/* ── MODE CHIPS ── */
+.mchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}
+.mchip{
+  padding:7px 14px;border-radius:var(--r-sm);
+  border:1.5px solid var(--border);
+  font-size:12px;font-weight:600;background:var(--bg);color:var(--text2);
+  transition:all var(--trans);cursor:pointer;
+}
+.mchip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+/* ── TOGGLE ── */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border)}
+.toggle-row:last-child{border-bottom:none}
+.tg-label{font-size:13px;font-weight:500}
+.tg-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.toggle{
+  position:relative;width:38px;height:22px;
+  background:var(--border2);border-radius:100px;
+  cursor:pointer;transition:background .2s;border:none;flex-shrink:0;
+}
+.toggle.on{background:var(--acc)}
+.toggle::after{
+  content:'';position:absolute;top:3px;left:3px;
+  width:16px;height:16px;background:#fff;border-radius:50%;
+  transition:transform .2s;
+}
+.toggle.on::after{transform:translateX(16px)}
+
+/* ── WALLET HERO ── */
+.w-hero{
+  background:var(--acc);border-radius:var(--r-lg);
+  padding:22px;color:#fff;position:relative;overflow:hidden;
+}
+.w-hero::before{
+  content:'';position:absolute;right:-30px;top:-30px;
+  width:140px;height:140px;border-radius:50%;
+  background:rgba(255,255,255,.08);
+}
+.w-bal-lbl{font-size:11px;opacity:.75;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.w-bal{font-family:var(--font-d);font-size:40px;font-weight:800;margin:4px 0}
+
+/* ── FEE INFO BOX ── */
+.fee-box{
+  background:var(--acc-bg);border:1px solid var(--acc);border-radius:var(--r-sm);
+  padding:12px 14px;margin-top:10px;
+}
+.fee-box.payer{background:var(--amber-bg);border-color:var(--amber)}
+.fee-box.free{background:var(--acc-bg);border-color:var(--acc)}
+
+/* ── USER CARD ── */
+.uc{
+  display:flex;align-items:center;gap:13px;
+  padding:12px;border-radius:var(--r);
+  transition:background var(--trans);cursor:default;
+}
+.uc:hover{background:var(--bg3)}
+.uc-info{flex:1}
+.uc-name{font-size:13px;font-weight:600;margin-bottom:2px}
+.uc-meta{font-size:11px;color:var(--text3)}
+.online-dot{
+  display:inline-block;width:8px;height:8px;border-radius:50%;
+  margin-right:4px;vertical-align:middle;
+}
+.dot-green{background:#22c55e}
+.dot-amber{background:#f59e0b}
+
+/* ── FILTER BAR ── */
+.filter-bar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px;align-items:flex-end}
+
+/* ── PROGRESS ── */
+.prog{background:var(--bg3);border-radius:100px;height:5px;overflow:hidden}
+.prog-fill{height:100%;border-radius:100px;background:var(--acc);transition:width .4s}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:22px;right:22px;
+  background:var(--text);color:var(--bg2);
+  padding:10px 18px;border-radius:var(--r-sm);
+  font-size:13px;font-weight:600;z-index:3000;
+  animation:tIn .2s ease;
+  box-shadow:0 4px 18px rgba(0,0,0,.2);
+}
+@keyframes tIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ── LOGIN ── */
+.login-wrap{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:var(--bg);padding:16px;
+}
+.login-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:22px;
+  padding:36px 30px;width:100%;max-width:380px;
+  box-shadow:var(--shadow-md);
+}
+.login-logo{margin-bottom:26px}
+.login-brand{font-family:var(--font-d);font-size:30px;font-weight:800}
+.login-brand span{color:var(--acc)}
+.login-sub{font-size:13px;color:var(--text2);margin-top:4px}
+.phone-row{display:flex;border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden;transition:border-color var(--trans)}
+.phone-row:focus-within{border-color:var(--acc)}
+.ph-pfx{padding:9px 11px;background:var(--bg3);font-size:13px;color:var(--text2);font-weight:600;border-right:1px solid var(--border);white-space:nowrap}
+.ph-in{flex:1;border:none;background:transparent;padding:9px 11px;font-size:13px;color:var(--text);outline:none}
+
+/* ── STARS ── */
+.stars{color:#f59e0b;letter-spacing:1px;font-size:12px}
+
+/* ── SCROLL ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+/* ── ANIM ── */
+.fade-in{animation:fadeIn .22s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){.g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// BACKEND API CLIENT
+// Points to backend_server.js running on localhost:3001
+// Falls back to mock mode if server is unavailable
+// ════════════════════════════════════════════════════════
+const API = 'http://localhost:3001';
+let authToken = null;
+
+async function apiCall(method, path, body) {
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (authToken) headers['Authorization'] = 'Bearer ' + authToken;
+    const res = await fetch(API + path, {
+      method, headers,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Request failed');
+    return { ok: true, data };
+  } catch (e) {
+    // Server not running → use mock data
+    return { ok: false, error: e.message };
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// MOCK DATABASE (frontend fallback when server is offline)
+// ════════════════════════════════════════════════════════
+const DB = {
+  users: new Map(), // phone → user
+  sessions: new Map(), // token → phone
+  wallets: new Map(), // phone → balance
+  transactions: [],
+  chatRooms: new Map(),
+};
+
+// Seed mock users with varied data
+const SEED = [
+  { name:'Arjun Mehta',    phone:'9820341278', trust:'verified', distance:120,  status:'online', role:'gives-cash', rating:4.8, txCount:43, city:'Andheri'  },
+  { name:'Priya Sharma',   phone:'9987654321', trust:'trusted',  distance:340,  status:'online', role:'needs-upi',  rating:4.6, txCount:28, city:'Bandra'   },
+  { name:'Rohan Desai',    phone:'9765432109', trust:'trusted',  distance:560,  status:'busy',   role:'gives-upi',  rating:4.3, txCount:12, city:'Worli'    },
+  { name:'Kavya Iyer',     phone:'8876543210', trust:'verified', distance:210,  status:'online', role:'needs-cash', rating:4.9, txCount:71, city:'Dadar'    },
+  { name:'Sanjay Kulkarni',phone:'9123456789', trust:'new',      distance:780,  status:'online', role:'gives-cash', rating:4.1, txCount:6,  city:'Goregaon' },
+  { name:'Neha Patel',     phone:'9654321870', trust:'verified', distance:95,   status:'online', role:'gives-upi',  rating:4.7, txCount:35, city:'Malad'    },
+  { name:'Vikram Joshi',   phone:'9345678901', trust:'new',      distance:920,  status:'online', role:'needs-upi',  rating:3.9, txCount:4,  city:'Santacruz'},
+  { name:'Meera Nair',     phone:'8765432109', trust:'trusted',  distance:450,  status:'busy',   role:'gives-cash', rating:4.5, txCount:19, city:'Juhu'     },
+  { name:'Rahul Gupta',    phone:'9876543210', trust:'verified', distance:280,  status:'online', role:'needs-cash', rating:4.7, txCount:52, city:'Andheri'  },
+  { name:'Anjali Singh',   phone:'9012345678', trust:'trusted',  distance:670,  status:'online', role:'gives-upi',  rating:4.4, txCount:23, city:'Bandra'   },
+  { name:'Deepak Rao',     phone:'8901234567', trust:'new',      distance:830,  status:'online', role:'needs-upi',  rating:4.0, txCount:3,  city:'Worli'    },
+  { name:'Fatima Sheikh',  phone:'9090909090', trust:'verified', distance:155,  status:'online', role:'gives-cash', rating:4.9, txCount:61, city:'Dadar'    },
+];
+SEED.forEach(u => {
+  DB.users.set(u.phone, {
+    ...u, password:'seeded',
+    avatar: u.name.split(' ').map(w=>w[0]).join('').toUpperCase(),
+    wallet:0, joinedAt: new Date(Date.now()-Math.random()*80*86400000).toISOString(),
+  });
+  DB.wallets.set(u.phone, Math.floor(Math.random()*300));
+});
+
+function mockFee(amount) {
+  if (amount <= 500) return 5;
+  if (amount <= 1000) return 10;
+  return 15;
+}
+function mockOTP() { return String(Math.floor(100000 + Math.random() * 900000)); }
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+// ════════════════════════════════════════════════════════
+// MOCK AUTH
+// ════════════════════════════════════════════════════════
+function mockSignup(name, phone, password) {
+  if (!/^\d{10}$/.test(phone)) return { ok:false, error:'Phone must be exactly 10 digits.' };
+  if (password.length < 6) return { ok:false, error:'Password must be at least 6 characters.' };
+  if (DB.users.has(phone)) return { ok:false, error:'Phone number already registered.' };
+  const user = {
+    name: name.trim(), phone, password, trust:'new',
+    distance: Math.floor(Math.random()*400+80),
+    status:'online', role:'gives-cash',
+    rating:0, txCount:0, city:'Mumbai',
+    avatar: name.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2),
+    wallet:0, joinedAt: new Date().toISOString(),
+  };
+  DB.users.set(phone, user);
+  DB.wallets.set(phone, 0);
+  const token = Math.random().toString(36).slice(2);
+  DB.sessions.set(token, phone);
+  authToken = token;
+  return { ok:true, data:{ token, user:{ name:user.name, phone, avatar:user.avatar, trust:'new', wallet:0, txCount:0, rating:0 } } };
+}
+
+function mockLogin(phone, password) {
+  const user = DB.users.get(phone);
+  if (!user) return { ok:false, error:'No account found with this number.' };
+  if (user.password !== password && user.password !== 'seeded') return { ok:false, error:'Wrong password.' };
+  const token = Math.random().toString(36).slice(2);
+  DB.sessions.set(token, phone);
+  authToken = token;
+  return { ok:true, data:{ token, user:{ name:user.name, phone, avatar:user.avatar, trust:user.trust, wallet: DB.wallets.get(phone)||0, txCount:user.txCount, rating:user.rating } } };
+}
+
+function mockNearbyUsers(myPhone, maxDist, trustFilter, roleFilter) {
+  const trustRank = { new:1, trusted:2, verified:3 };
+  const complement = { 'needs-cash':'gives-cash','gives-cash':'needs-cash','needs-upi':'gives-upi','gives-upi':'needs-upi' };
+
+  let results = [];
+  DB.users.forEach((u, phone) => {
+    if (phone === myPhone) return;
+    if (u.distance > maxDist) return;
+    if (trustFilter === 'trusted' && trustRank[u.trust] < 2) return;
+    if (trustFilter === 'verified' && u.trust !== 'verified') return;
+    if (roleFilter !== 'all' && complement[roleFilter] && u.role !== complement[roleFilter]) return;
+    results.push({
+      phone: phone.slice(0,5)+'XXXXX', name:u.name,
+      avatar:u.avatar, trust:u.trust, distance:u.distance,
+      status:u.status, role:u.role, rating:u.rating, txCount:u.txCount, city:u.city,
+      _phone: phone, // for chat matching
+    });
+  });
+  return { count:results.length, users: shuffle(results) };
+}
+
+// ════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════
+let S = {
+  page: 'login',
+  authMode: 'login', // login | signup
+  theme: 'light',
+  lang: 'en',
+  user: null,
+  modal: null,
+
+  // match / order
+  orderMode: 'needs-cash',
+  orderAmount: '',
+  orderAmountErr: '',
+  filterDist: 500,
+  filterTrust: 'all',
+  matchResults: [],
+  matchLoading: false,
+  connectedUser: null,
+  activeRequestId: null,
+  activeOTP: null,
+  otpStep: 0, // 0=none,1=showing,2=verified
+  otpDigits: ['','','','','',''],
+
+  // chat
+  chatPartner: null,
+  chatRooms: {}, // partnerId → messages[]
+
+  // history
+  historyTab: 'all',
+  historyData: [],
+
+  // wallet
+  walletBalance: 0,
+
+  // settings
+  notif: { exchange:true, match:true, promo:false },
+  privOnline: true, privLoc: true,
+};
+
+// ════════════════════════════════════════════════════════
+// LANGUAGE STRINGS
+// ════════════════════════════════════════════════════════
+const STRINGS = {
+  en: {
+    brand:'Cash2UPI', tagline:'Instant Money Bridge · Cash ↔ UPI',
+    login:'Login', signup:'Sign Up', name:'Full Name', phone:'Phone Number',
+    password:'Password', continue:'Continue →', noAcc:'Don\'t have an account?',
+    haveAcc:'Already have an account?',
+    dashboard:'Dashboard', match:'Find Match', history:'History', wallet:'Wallet',
+    settings:'Settings', profile:'Profile',
+    quickEx:'Quick Exchange', findNearby:'Find Nearby', modeLabel:'Exchange Mode',
+    distLabel:'Max Distance', trustLabel:'Min Trust Level',
+    needsCash:'💵 Need Cash', givesCash:'💰 Give Cash',
+    needsUPI:'📲 Need UPI', givesUPI:'💳 Give UPI',
+    filterAny:'Any level', filterTrusted:'Trusted+', filterVerified:'Verified only',
+    nearby:'Nearby Traders', noResults:'No traders found. Try wider distance.',
+    connect:'Connect', chatBtn:'Chat', amount:'Amount (₹)',
+    amtErr:'Limit is ₹2000 for safety reasons', amtRequired:'Enter an amount.',
+    otpTitle:'OTP Verification', otpSub:'Share this with your partner during exchange.',
+    yourOTP:'Your Exchange OTP', partnerOTP:'Enter partner\'s OTP',
+    verify:'Verify & Complete', done:'Done',
+    txComplete:'Exchange Complete!', txId:'Transaction ID',
+    rate:'Rate your experience',
+    walletBal:'Available Balance', addFunds:'Add Funds', withdraw:'Withdraw',
+    commModel:'Commission Model',
+    payerMsg:'You pay ₹{amt} + ₹{fee} fee', freeMsg:'You receive ₹{amt} (no fee)',
+    histAll:'All', histDone:'Completed', histPending:'Pending', histCancelled:'Cancelled',
+    darkMode:'Dark Mode', language:'Language', notifications:'Notifications',
+    safety:'Safety Tips', reportUser:'Report User', blockUser:'Block User',
+    logout:'Sign Out',
+    online:'Online', busy:'Busy', offline:'Offline',
+    meters:'m away', exchanges:'exchanges',
+  },
+  hi: {
+    brand:'Cash2UPI', tagline:'तुरंत मनी ब्रिज · कैश ↔ UPI',
+    login:'लॉगिन', signup:'साइन अप', name:'पूरा नाम', phone:'मोबाइल नंबर',
+    password:'पासवर्ड', continue:'आगे बढ़ें →', noAcc:'खाता नहीं है?',
+    haveAcc:'पहले से खाता है?',
+    dashboard:'होम', match:'मैच खोजें', history:'इतिहास', wallet:'वॉलेट',
+    settings:'सेटिंग्स', profile:'प्रोफाइल',
+    quickEx:'त्वरित एक्सचेंज', findNearby:'पास खोजें', modeLabel:'मोड चुनें',
+    distLabel:'अधिकतम दूरी', trustLabel:'न्यूनतम भरोसा',
+    needsCash:'💵 कैश चाहिए', givesCash:'💰 कैश देना है',
+    needsUPI:'📲 UPI चाहिए', givesUPI:'💳 UPI देना है',
+    filterAny:'सभी', filterTrusted:'ट्रस्टेड+', filterVerified:'वेरिफाइड',
+    nearby:'पास के ट्रेडर्स', noResults:'कोई ट्रेडर नहीं मिला। दूरी बढ़ाएं।',
+    connect:'कनेक्ट करें', chatBtn:'चैट', amount:'राशि (₹)',
+    amtErr:'सुरक्षा के लिए सीमा ₹2000 है', amtRequired:'राशि डालें।',
+    otpTitle:'OTP वेरिफिकेशन', otpSub:'मिलने पर पार्टनर को बताएं।',
+    yourOTP:'आपका OTP', partnerOTP:'पार्टनर का OTP डालें',
+    verify:'वेरिफाई करें', done:'पूरा हुआ',
+    txComplete:'एक्सचेंज पूरा!', txId:'ट्रांज़ेक्शन ID',
+    rate:'अपना अनुभव रेट करें',
+    walletBal:'उपलब्ध बैलेंस', addFunds:'फंड जोड़ें', withdraw:'निकालें',
+    commModel:'कमीशन मॉडल',
+    payerMsg:'आप ₹{amt} + ₹{fee} शुल्क देंगे', freeMsg:'आपको ₹{amt} मिलेगा (शुल्क नहीं)',
+    histAll:'सभी', histDone:'पूरे', histPending:'बाकी', histCancelled:'रद्द',
+    darkMode:'डार्क मोड', language:'भाषा', notifications:'सूचनाएं',
+    safety:'सुरक्षा टिप्स', reportUser:'रिपोर्ट करें', blockUser:'ब्लॉक करें',
+    logout:'लॉगआउट',
+    online:'ऑनलाइन', busy:'व्यस्त', offline:'ऑफलाइन',
+    meters:'मीटर दूर', exchanges:'एक्सचेंज',
+  }
+};
+function T(key) { return STRINGS[S.lang]?.[key] || STRINGS.en[key] || key; }
+
+// ════════════════════════════════════════════════════════
+// CHAT SMART REPLIES
+// ════════════════════════════════════════════════════════
+function smartReply(msg, partnerDist) {
+  const m = msg.toLowerCase().trim();
+  const dist = partnerDist || '350';
+  const replies = {
+    en: {
+      'hi': "Hey! I'm nearby, will reach in a few minutes 👍",
+      'hello': "Hi there! I'm here 😊",
+      'hello?': "Hi! I'm here",
+      'hey': "Hey! What's up? I'm close by.",
+      'where are you': `About ${dist} meters away, heading to you now.`,
+      'where r u': `Around ${dist}m away, on my way!`,
+      'how long': "Around 3–5 mins, almost there!",
+      'how long will it take': "Shouldn't be more than 5 minutes 🏃",
+      'otp': "Sure, share it when we meet 🔐",
+      'otp?': "Sure, I'll check it when you arrive 🔐",
+      'call me': "Sure, calling you now! 📞",
+      'wait': "No problem, take your time 👍",
+      'ok': "Okay, noted! 👍",
+      'okay': "Sure thing 👍",
+      'reached?': "Yes! I'm at the spot, look for me near the entrance.",
+      'reached': "Yes I'm here, wave at me 👋",
+      'coming?': "Yes, on my way right now 🚶",
+      'coming': "Yes coming! ETA 3 mins.",
+      'cancel?': "Okay, I'll cancel the request. No worries!",
+      'cancel': "Alright, cancelling it now.",
+      'done?': "Yes, transaction done ✅ Thanks!",
+      'done': "Yes, all done! ✅",
+      'thanks': "You're welcome 😊 Happy to help!",
+      'thank you': "Anytime! 😊 Stay safe.",
+      'thanks for helping': "You're welcome 😊 Happy to help!",
+      'payment sent': "Got it! Handing over cash now 💵",
+      'payment done': "Received! Here's the cash 💰",
+      'upi sent': "Got it! Passing the cash 💵",
+    },
+    hi: {
+      'hi': "हेय! मैं पास हूँ, कुछ मिनट में पहुँच जाऊंगा 👍",
+      'hello': "नमस्ते! मैं यहाँ हूँ 😊",
+      'kahan ho': `मैं लगभग ${dist} मीटर दूर हूँ।`,
+      'kitna time': "बस 3-5 मिनट और 🏃",
+      'otp': "हाँ, मिलने पर शेयर करना 🔐",
+      'cancel': "ठीक है, रिक्वेस्ट कैंसल कर रहा हूँ।",
+      'done': "हाँ, हो गया! ✅",
+      'thanks': "कोई बात नहीं 😊 खुशी हुई मदद करके!",
+      'payment sent': "मिल गया! कैश देता हूँ अभी 💵",
+      'pahunche?': "हाँ, मैं यहाँ हूँ 👋",
+      'aa rahe ho?': "हाँ, आ रहा हूँ 🚶",
+    }
+  };
+  const langReplies = replies[S.lang] || replies.en;
+  for (const [key, val] of Object.entries(langReplies)) {
+    if (m.includes(key)) return val;
+  }
+  return S.lang === 'hi' ? "समझ गया 👍" : "Got it 👍";
+}
+
+// ════════════════════════════════════════════════════════
+// RENDER ENGINE
+// ════════════════════════════════════════════════════════
+function render() {
+  document.documentElement.setAttribute('data-theme', S.theme);
+  const root = document.getElementById('root');
+  if (S.page === 'login') { root.innerHTML = renderLogin(); bindLogin(); return; }
+  root.innerHTML = `
+    <div class="shell">
+      ${renderSidebar()}
+      <div class="main">
+        ${renderTopbar()}
+        <div class="content fade-in">${renderPage()}</div>
+      </div>
+    </div>
+    ${S.modal ? renderModal() : ''}
+  `;
+  bindAll();
+  drawMap();
+  scrollChatToBottom();
+}
+
+// ─── LOGIN / SIGNUP ───────────────────────────────────
+function renderLogin() {
+  const isSignup = S.authMode === 'signup';
+  return `
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="login-brand">Cash<span>2</span>UPI</div>
+        <div class="login-sub">${T('tagline')}</div>
+      </div>
+      ${isSignup ? `
+      <div class="fg">
+        <label class="fl">${T('name')}</label>
+        <input class="fi" id="su-name" placeholder="e.g. Rahul Sharma" />
+        <div class="ferr" id="err-name"></div>
+      </div>` : ''}
+      <div class="fg">
+        <label class="fl">${T('phone')}</label>
+        <div class="phone-row">
+          <div class="ph-pfx">🇮🇳 +91</div>
+          <input class="ph-in" id="li-phone" type="tel" maxlength="10" placeholder="9XXXXXXXXX" />
+        </div>
+        <div class="ferr" id="err-phone"></div>
+      </div>
+      <div class="fg">
+        <label class="fl">${T('password')}</label>
+        <input class="fi" id="li-pass" type="password" placeholder="${isSignup ? 'Min. 6 characters' : 'Your password'}" />
+        <div class="ferr" id="err-pass"></div>
+      </div>
+      <div id="auth-err" class="ferr"></div>
+      <button class="btn btn-p btn-full" style="height:44px;font-size:14px;margin-top:8px" id="auth-btn">
+        ${isSignup ? T('signup') : T('login')}
+      </button>
+      <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--text3)">
+        ${isSignup ? T('haveAcc') : T('noAcc')}
+        <span style="color:var(--acc);cursor:pointer;font-weight:600;margin-left:4px" id="toggle-auth">
+          ${isSignup ? T('login') : T('signup')}
+        </span>
+      </div>
+      <div style="text-align:center;margin-top:16px;font-size:10px;color:var(--text3)">
+        🔒 Mock demo · No real payments · Try seeded user: 9820341278 / any password
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── SIDEBAR ──────────────────────────────────────────
+function renderSidebar() {
+  const navItems = [
+    ['dashboard','🏠',T('dashboard')],
+    ['match','🔍',T('match')],
+    ['history','📋',T('history')],
+    ['wallet','💰',T('wallet')],
+    ['profile','👤',T('profile')],
+    ['settings','⚙️',T('settings')],
+  ];
+  return `
+  <div class="sidebar">
+    <div class="s-logo">
+      <div class="s-brand">Cash<span>2</span>UPI</div>
+      <div class="s-tag">P2P · Nearby · Instant</div>
+    </div>
+    <nav class="nav">
+      ${navItems.map(([pg,icon,lbl])=>`
+        <button class="ni ${S.page===pg?'on':''}" data-pg="${pg}">
+          <span class="ni-icon">${icon}</span>${lbl}
+        </button>
+      `).join('')}
+    </nav>
+    <div class="s-foot">
+      <div class="u-pill">
+        <div class="av">${S.user?.avatar||'U'}</div>
+        <div>
+          <div class="u-name">${S.user?.name||'User'}</div>
+          <div class="u-phone">+91 ${S.user?.phone||''}</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── TOPBAR ───────────────────────────────────────────
+function renderTopbar() {
+  const titles = {
+    dashboard:T('dashboard'), match:T('match'), history:T('history'),
+    wallet:T('wallet'), profile:T('profile'), settings:T('settings'),
+  };
+  return `
+  <div class="topbar">
+    <div class="pg-title">${titles[S.page]||''}</div>
+    <div class="tb-actions">
+      <button class="ib" id="tb-theme">${S.theme==='dark'?'☀️':'🌙'}</button>
+      <button class="ib" id="tb-lang" title="Language">${S.lang==='en'?'हिं':'EN'}</button>
+      <button class="ib" id="tb-logout" title="${T('logout')}">🚪</button>
+    </div>
+  </div>`;
+}
+
+// ─── PAGE ROUTER ─────────────────────────────────────
+function renderPage() {
+  const map = { dashboard:pgDash, match:pgMatch, history:pgHistory, wallet:pgWallet, profile:pgProfile, settings:pgSettings };
+  return (map[S.page]||pgDash)();
+}
+
+// ════════════════════════════════════════════════════════
+// PAGE: DASHBOARD
+// ════════════════════════════════════════════════════════
+function pgDash() {
+  const completed = S.historyData.filter(t=>t.status==='completed');
+  const volume = completed.reduce((a,t)=>a+t.amount,0);
+  const online = [...DB.users.values()].filter(u=>u.status==='online').length;
+  const isRequester = S.orderMode==='needs-cash'||S.orderMode==='needs-upi';
+  const fee = S.orderAmount && !isNaN(S.orderAmount) ? mockFee(parseInt(S.orderAmount)) : 0;
+
+  return `
+  <div class="col">
+    <div class="g4">
+      <div class="sc"><div class="sc-lbl">Volume</div><div class="sc-val">₹${volume.toLocaleString('en-IN')}</div><div class="sc-sub">${completed.length} exchanges</div></div>
+      <div class="sc"><div class="sc-lbl">Wallet</div><div class="sc-val">₹${S.walletBalance}</div><div class="sc-sub">available</div></div>
+      <div class="sc"><div class="sc-lbl">Online Now</div><div class="sc-val">${online}</div><div class="sc-sub"><span class="online-dot dot-green"></span>traders nearby</div></div>
+      <div class="sc"><div class="sc-lbl">Your Trust</div><div class="sc-val" style="font-size:18px">${S.user?.trust?.charAt(0).toUpperCase()+S.user?.trust?.slice(1)||'New'}</div><div class="sc-sub">${S.user?.txCount||0} exchanges done</div></div>
+    </div>
+
+    <div class="g2">
+      <div class="card">
+        <div class="ctitle">${T('quickEx')}</div>
+        <div class="mchips">
+          ${[['needs-cash',T('needsCash')],['gives-cash',T('givesCash')],['needs-upi',T('needsUPI')],['gives-upi',T('givesUPI')]].map(([m,l])=>`
+            <div class="mchip ${S.orderMode===m?'on':''}" data-mode="${m}">${l}</div>
+          `).join('')}
+        </div>
+        <div class="fg">
+          <label class="fl">${T('amount')}</label>
+          <input class="fi" id="d-amount" type="number" min="1" max="2000" placeholder="₹100 – ₹2000" value="${S.orderAmount}" />
+          <div class="ferr ${S.orderAmountErr?'show':''}" id="d-amt-err">${S.orderAmountErr}</div>
+        </div>
+        ${S.orderAmount && !S.orderAmountErr ? `
+        <div class="fee-box ${isRequester?'payer':'free'}">
+          <div style="font-size:12px;font-weight:600;color:${isRequester?'var(--amber)':'var(--acc)'}">
+            ${isRequester
+              ? T('payerMsg').replace('{amt}',S.orderAmount).replace('{fee}',fee)
+              : T('freeMsg').replace('{amt}',S.orderAmount)}
+          </div>
+        </div>` : ''}
+        <button class="btn btn-p" style="margin-top:12px;width:100%" id="d-find">
+          🔍 ${T('findNearby')}
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="ctitle">📍 Live Activity Map</div>
+        <div class="map-wrap">
+          <div id="map-grid" class="map-grid"></div>
+          <div class="map-legend">
+            <span><span class="ml-dot" style="background:#22c55e"></span>${T('online')}</span>
+            <span><span class="ml-dot" style="background:#f59e0b"></span>${T('busy')}</span>
+            <span><span class="ml-dot" style="background:#3b82f6"></span>You</span>
+          </div>
+        </div>
+        <div style="font-size:10px;color:var(--text3);margin-top:6px">Mock GPS · Andheri, Mumbai area</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle">Recent Activity</div>
+      ${S.historyData.length === 0
+        ? `<div style="text-align:center;color:var(--text3);padding:20px;font-size:13px">No transactions yet. Start your first exchange!</div>`
+        : S.historyData.slice(0,4).map(tx=>`
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);">
+            <div>
+              <div style="font-size:13px;font-weight:600">${tx.partner}</div>
+              <div style="font-size:11px;color:var(--text3)">${tx.type} · ${tx.time}</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:700">₹${tx.amount}</div>
+              <span class="tag ${tx.status==='completed'?'tg':tx.status==='cancelled'?'tr':'ta'}">${tx.status}</span>
+            </div>
+          </div>
+        `).join('')
+      }
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════
+// PAGE: MATCH
+// ════════════════════════════════════════════════════════
+function pgMatch() {
+  const isRequester = S.orderMode==='needs-cash'||S.orderMode==='needs-upi';
+  const fee = S.orderAmount ? mockFee(parseInt(S.orderAmount)||0) : 0;
+  return `
+  <div class="col">
+    <div class="card">
+      <div class="ctitle">${T('modeLabel')}</div>
+      <div class="mchips">
+        ${[['needs-cash',T('needsCash')],['gives-cash',T('givesCash')],['needs-upi',T('needsUPI')],['gives-upi',T('givesUPI')]].map(([m,l])=>`
+          <div class="mchip ${S.orderMode===m?'on':''}" data-mode="${m}">${l}</div>
+        `).join('')}
+      </div>
+      <div class="g2" style="gap:10px">
+        <div class="fg" style="margin-bottom:0">
+          <label class="fl">${T('amount')}</label>
+          <input class="fi" id="m-amount" type="number" min="1" max="2000" value="${S.orderAmount}" placeholder="₹1 – ₹2000" />
+          <div class="ferr ${S.orderAmountErr?'show':''}">${S.orderAmountErr}</div>
+        </div>
+        <div></div>
+      </div>
+      ${S.orderAmount && !S.orderAmountErr ? `
+      <div class="fee-box ${isRequester?'payer':'free'}" style="margin-top:10px">
+        <div style="font-size:12px;font-weight:600;color:${isRequester?'var(--amber)':'var(--acc)'}">
+          ${isRequester
+            ? T('payerMsg').replace('{amt}',S.orderAmount).replace('{fee}',fee)
+            : T('freeMsg').replace('{amt}',S.orderAmount)}
+        </div>
+      </div>` : ''}
+      <hr />
+      <div class="filter-bar">
+        <div>
+          <div class="fl" style="margin-bottom:4px">${T('distLabel')}</div>
+          <select class="fs" id="m-dist" style="width:140px">
+            <option value="100" ${S.filterDist===100?'selected':''}>Within 100m</option>
+            <option value="500" ${S.filterDist===500?'selected':''}>Within 500m</option>
+            <option value="1000" ${S.filterDist===1000?'selected':''}>Within 1000m</option>
+          </select>
+        </div>
+        <div>
+          <div class="fl" style="margin-bottom:4px">${T('trustLabel')}</div>
+          <select class="fs" id="m-trust" style="width:150px">
+            <option value="all" ${S.filterTrust==='all'?'selected':''}>${T('filterAny')}</option>
+            <option value="trusted" ${S.filterTrust==='trusted'?'selected':''}>${T('filterTrusted')}</option>
+            <option value="verified" ${S.filterTrust==='verified'?'selected':''}>${T('filterVerified')}</option>
+          </select>
+        </div>
+        <button class="btn btn-p" id="run-match" style="align-self:flex-end">
+          ${S.matchLoading?'⏳ Searching...':'🔍 '+T('findNearby')}
+        </button>
+      </div>
+    </div>
+
+    ${S.matchResults.length > 0 ? `
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:13px">
+        <div class="ctitle" style="margin-bottom:0">${S.matchResults.length} ${T('nearby')}</div>
+        <span class="tag tg">📍 ${S.filterDist}m · Shuffled</span>
+      </div>
+      ${S.matchResults.map(u=>`
+        <div class="uc">
+          <div style="position:relative">
+            <div class="av ${u.trust==='verified'?'':'blue'}">${u.avatar}</div>
+            <span class="online-dot ${u.status==='online'?'dot-green':'dot-amber'}" style="position:absolute;bottom:0;right:0;border:2px solid var(--bg2)"></span>
+          </div>
+          <div class="uc-info">
+            <div class="uc-name">
+              ${u.name}
+              <span class="tag trust-${u.trust}" style="margin-left:5px">${u.trust==='verified'?'✔ Verified':u.trust==='trusted'?'✦ Trusted':'⬤ New'}</span>
+            </div>
+            <div class="uc-meta">
+              📍 ${u.distance}${T('meters')} · <span class="stars">${'★'.repeat(Math.floor(u.rating))}</span> ${u.rating} · ${u.txCount} ${T('exchanges')} · ${u.city}
+            </div>
+          </div>
+          <div style="display:flex;gap:7px;flex-shrink:0">
+            <button class="btn btn-g btn-sm" data-chat="${u._phone||u.phone}" data-uname="${u.name}" data-udist="${u.distance}">💬</button>
+            <button class="btn btn-p btn-sm" data-connect="${u._phone||u.phone}" data-uname="${u.name}" data-udist="${u.distance}">
+              ${T('connect')}
+            </button>
+          </div>
+        </div>
+      `).join('')}
+    </div>` : S.matchLoading ? '' : (S.matchResults.length===0 && S.orderAmount) ? `
+    <div class="card" style="text-align:center;padding:32px">
+      <div style="font-size:32px;margin-bottom:8px">🔍</div>
+      <div style="font-size:13px;color:var(--text2)">Run a search to find nearby traders</div>
+    </div>` : ''}
+
+    ${S.connectedUser ? `
+    <div class="card" style="border:2px solid var(--acc)">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <div class="av lg">${S.connectedUser.avatar||S.connectedUser.name?.slice(0,2).toUpperCase()}</div>
+        <div>
+          <div style="font-size:16px;font-weight:700">${S.connectedUser.name}</div>
+          <div style="font-size:12px;color:var(--text3)">📍 ${S.connectedUser.distance}m away</div>
+        </div>
+        <span class="tag tg" style="margin-left:auto">✅ Connected</span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-p" style="flex:1" id="open-otp-btn">🔐 Generate OTP & Verify</button>
+        <button class="btn btn-g" id="open-chat-match">💬 Chat</button>
+        <button class="btn btn-g" id="cancel-match" style="color:var(--red);border-color:var(--red)">Cancel</button>
+      </div>
+    </div>` : ''}
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════
+// PAGE: HISTORY
+// ════════════════════════════════════════════════════════
+function pgHistory() {
+  const tab = S.historyTab;
+  const filtered = tab==='all' ? S.historyData : S.historyData.filter(t=>t.status===tab);
+  return `
+  <div class="col">
+    <div class="tabs">
+      ${[['all',T('histAll')],['completed',T('histDone')],['pending',T('histPending')],['cancelled',T('histCancelled')]].map(([t,l])=>`
+        <button class="tab ${S.historyTab===t?'on':''}" data-htab="${t}">${l}</button>
+      `).join('')}
+    </div>
+    <div class="card" style="padding:0">
+      ${filtered.length===0 ? `<div style="text-align:center;padding:36px;color:var(--text3)">No transactions here yet</div>` : `
+      <div class="tw">
+        <table>
+          <thead><tr>
+            <th>ID</th><th>Type</th><th>Partner</th><th>Amount</th><th>Fee</th><th>Status</th><th>When</th>
+          </tr></thead>
+          <tbody>
+            ${filtered.map(tx=>`
+              <tr>
+                <td><span style="font-family:monospace;font-size:11px;color:var(--text3)">${tx.id}</span></td>
+                <td>${tx.type}</td>
+                <td>${tx.partner}</td>
+                <td><b>₹${tx.amount}</b></td>
+                <td style="color:var(--text3)">₹${tx.fee}</td>
+                <td><span class="tag ${tx.status==='completed'?'tg':tx.status==='cancelled'?'tr':'ta'}">${tx.status}</span></td>
+                <td style="color:var(--text3)">${tx.time}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>`}
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════
+// PAGE: WALLET
+// ════════════════════════════════════════════════════════
+function pgWallet() {
+  const isRequester = S.orderMode==='needs-cash'||S.orderMode==='needs-upi';
+  return `
+  <div class="col">
+    <div class="w-hero">
+      <div class="w-bal-lbl">${T('walletBal')}</div>
+      <div class="w-bal">₹${S.walletBalance}</div>
+      <div style="font-size:12px;opacity:.7">Withdrawable after ₹50 · Earn from referrals</div>
+      <div style="display:flex;gap:9px;margin-top:16px">
+        <button class="btn" style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3)" id="w-add">+ ${T('addFunds')}</button>
+        <button class="btn" style="background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2)" id="w-withdraw">↑ ${T('withdraw')}</button>
+      </div>
+    </div>
+
+    <div class="g3">
+      <div class="sc"><div class="sc-lbl">Total Exchanged</div><div class="sc-val" style="font-size:20px">₹${S.historyData.filter(t=>t.status==='completed').reduce((a,t)=>a+t.amount,0).toLocaleString('en-IN')}</div></div>
+      <div class="sc"><div class="sc-lbl">Fees Paid</div><div class="sc-val" style="font-size:20px">₹${S.historyData.filter(t=>t.status==='completed').reduce((a,t)=>a+t.fee,0)}</div></div>
+      <div class="sc"><div class="sc-lbl">Exchanges</div><div class="sc-val" style="font-size:20px">${S.historyData.filter(t=>t.status==='completed').length}</div></div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle">Mock UPI Payment</div>
+      <div style="background:var(--bg3);border-radius:var(--r-sm);padding:16px;text-align:center;margin-bottom:14px">
+        <div style="font-size:10px;color:var(--text3);margin-bottom:3px">Your UPI ID</div>
+        <div style="font-family:monospace;font-size:14px;font-weight:700">${S.user?.phone}@cash2upi</div>
+        <div style="margin:12px auto;width:80px;height:80px;background:var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text3)">QR Mock</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <input class="fi" id="mock-pay-amt" type="number" placeholder="₹ Amount" style="flex:1" />
+        <button class="btn btn-p" id="mock-pay-btn">Send →</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle">${T('commModel')}</div>
+      <table>
+        <thead><tr><th>Amount</th><th>Who Pays</th><th>Fee</th></tr></thead>
+        <tbody>
+          <tr><td>₹1 – ₹500</td><td>Requester (Needs Cash/UPI)</td><td><b>₹5</b></td></tr>
+          <tr><td>₹501 – ₹1000</td><td>Requester only</td><td><b>₹10</b></td></tr>
+          <tr><td>₹1001 – ₹2000</td><td>Requester only</td><td><b>₹15</b></td></tr>
+          <tr style="background:var(--acc-bg)"><td colspan="2"><b>Provider (Gives Cash/UPI)</b></td><td><b style="color:var(--acc)">₹0</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════
+// PAGE: PROFILE
+// ════════════════════════════════════════════════════════
+function pgProfile() {
+  const u = S.user;
+  return `
+  <div class="col" style="max-width:560px">
+    <div class="card" style="text-align:center;padding:28px">
+      <div class="av lg" style="margin:0 auto 14px;width:68px;height:68px;font-size:22px">${u?.avatar}</div>
+      <div style="font-family:var(--font-d);font-size:22px;font-weight:800">${u?.name}</div>
+      <div style="font-size:13px;color:var(--text2);margin-top:2px">+91 ${u?.phone}</div>
+      <div style="display:flex;justify-content:center;gap:8px;margin-top:11px">
+        <span class="tag trust-${u?.trust}">${u?.trust==='verified'?'✔ Verified':u?.trust==='trusted'?'✦ Trusted':'⬤ New'}</span>
+        <span class="tag tb2">${u?.txCount||0} exchanges</span>
+      </div>
+      <div style="color:#f59e0b;font-size:20px;margin-top:10px;letter-spacing:2px">${'★'.repeat(Math.floor(u?.rating||0))}${'☆'.repeat(5-Math.floor(u?.rating||0))}</div>
+      <div style="font-size:11px;color:var(--text3)">${(u?.rating||0).toFixed(1)} avg rating</div>
+    </div>
+    <div class="card">
+      <div class="ctitle">KYC Status</div>
+      ${[['📱 Phone','Verified','tg'],['🪪 Aadhaar','Pending','ta'],['📋 PAN','Not Uploaded','tr']].map(([l,s,c])=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:13px">${l}</span>
+          <span class="tag ${c}">${s}</span>
+        </div>
+      `).join('')}
+      <div style="margin-top:12px;padding:10px;background:var(--amber-bg);border-radius:var(--r-sm)">
+        <div style="font-size:12px;color:var(--amber)">⚡ Complete KYC to get Verified badge and priority matching.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ctitle">Account Info</div>
+      ${[['Member since', new Date(u?.joinedAt||Date.now()).toLocaleDateString('en-IN')],['City',u?.city||'Mumbai'],['Trust Level',u?.trust||'New'],['Exchange Role',u?.role||'gives-cash']].map(([k,v])=>`
+        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px">
+          <span style="color:var(--text2)">${k}</span><span style="font-weight:500">${v}</span>
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════
+// PAGE: SETTINGS
+// ════════════════════════════════════════════════════════
+function pgSettings() {
+  return `
+  <div class="col" style="max-width:520px">
+    <div class="card">
+      <div class="ctitle">Appearance</div>
+      <div class="toggle-row">
+        <div><div class="tg-label">${T('darkMode')}</div><div class="tg-sub">Switch between light and dark</div></div>
+        <button class="toggle ${S.theme==='dark'?'on':''}" id="st-dark"></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ctitle">${T('language')}</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn ${S.lang==='en'?'btn-p':'btn-g'}" id="st-en">🇬🇧 English</button>
+        <button class="btn ${S.lang==='hi'?'btn-p':'btn-g'}" id="st-hi">🇮🇳 हिंदी</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ctitle">${T('notifications')}</div>
+      ${[['exchange','Exchange Alerts','When match found or exchange completes'],['match','Match Notifications','New nearby traders'],['promo','Promotions','Offers and news']].map(([k,l,s])=>`
+        <div class="toggle-row">
+          <div><div class="tg-label">${l}</div><div class="tg-sub">${s}</div></div>
+          <button class="toggle ${S.notif[k]?'on':''}" data-notif="${k}"></button>
+        </div>
+      `).join('')}
+    </div>
+    <div class="card">
+      <div class="ctitle">Privacy</div>
+      <div class="toggle-row">
+        <div><div class="tg-label">Show online status</div><div class="tg-sub">Others can see when you're active</div></div>
+        <button class="toggle ${S.privOnline?'on':''}" id="st-ponline"></button>
+      </div>
+      <div class="toggle-row">
+        <div><div class="tg-label">Share location for matching</div><div class="tg-sub">Required for finding nearby traders</div></div>
+        <button class="toggle ${S.privLoc?'on':''}" id="st-ploc"></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ctitle">${T('safety')}</div>
+      ${[['Meet in public','Always exchange in a visible public area.'],['Verify OTP','Never hand over money without OTP check.'],['Check trust badge','Prefer Verified users for large amounts.'],['Cancel freely','Cancel any time — no penalty on first cancel.']].map(([t,d])=>`
+        <div style="display:flex;gap:11px;padding:9px 0;border-bottom:1px solid var(--border)">
+          <div style="width:7px;height:7px;background:var(--acc);border-radius:50%;flex-shrink:0;margin-top:5px"></div>
+          <div><div style="font-size:13px;font-weight:600">${t}</div><div style="font-size:11px;color:var(--text2);margin-top:1px">${d}</div></div>
+        </div>
+      `).join('')}
+    </div>
+    <button class="btn btn-r" id="st-logout">${T('logout')}</button>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════
+// MODALS
+// ════════════════════════════════════════════════════════
+function renderModal() {
+  if (S.modal==='otp') return renderOTPModal();
+  if (S.modal==='chat') return renderChatModal();
+  if (S.modal==='pay') return renderPayModal();
+  return '';
+}
+
+function renderOTPModal() {
+  const step = S.otpStep;
+  return `
+  <div class="overlay" id="m-overlay">
+    <div class="modal" style="text-align:center">
+      <button class="m-close" id="m-close">✕</button>
+      ${step<2?`
+        <div style="font-size:44px;margin-bottom:8px">🔐</div>
+        <div class="m-title">${T('otpTitle')}</div>
+        <div class="m-sub">${T('otpSub')}</div>
+        <div style="background:var(--bg3);border-radius:var(--r);padding:16px;margin-bottom:16px">
+          <div style="font-size:10px;color:var(--text3);margin-bottom:6px">${T('yourOTP')}</div>
+          <div style="font-family:var(--font-d);font-size:36px;font-weight:800;letter-spacing:8px;color:var(--acc)">${S.activeOTP||'------'}</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:6px">Valid for 10 minutes · Share with partner at meetup</div>
+        </div>
+        <div style="text-align:left;margin-bottom:12px">
+          <div style="font-size:12px;color:var(--text2);margin-bottom:8px">${T('partnerOTP')}</div>
+          <div class="otp-row">
+            ${[0,1,2,3,4,5].map(i=>`<input class="otp-b" id="otp-${i}" maxlength="1" inputmode="numeric" />`).join('')}
+          </div>
+          <div class="ferr" id="otp-err"></div>
+        </div>
+        <button class="btn btn-p btn-full" id="otp-verify">${T('verify')}</button>
+      `:`
+        <div style="font-size:54px;margin-bottom:10px">✅</div>
+        <div class="m-title">${T('txComplete')}</div>
+        <div class="m-sub">Verified with ${S.connectedUser?.name}</div>
+        <div style="background:var(--acc-bg);border-radius:var(--r-sm);padding:12px;margin:14px 0">
+          <div style="font-size:10px;color:var(--acc-text)">${T('txId')}</div>
+          <div style="font-family:monospace;font-weight:800;color:var(--acc)">TXN${Math.floor(Math.random()*90000+10000)}</div>
+        </div>
+        <div style="color:#f59e0b;font-size:26px;margin-bottom:6px;letter-spacing:3px">★★★★☆</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:14px">${T('rate')} ${S.connectedUser?.name}</div>
+        <button class="btn btn-p btn-full" id="m-close">${T('done')}</button>
+      `}
+    </div>
+  </div>`;
+}
+
+function renderChatModal() {
+  const p = S.chatPartner;
+  const msgs = S.chatRooms[p?.id||p?.phone] || [];
+  return `
+  <div class="overlay" id="m-overlay">
+    <div class="modal" style="padding:0;max-width:420px">
+      <div style="padding:13px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+        <div class="av">${p?.avatar||p?.name?.slice(0,2).toUpperCase()||'U'}</div>
+        <div>
+          <div style="font-weight:700;font-size:13px">${p?.name}</div>
+          <div style="font-size:10px;color:${p?.status==='online'?'var(--acc)':'var(--text3)'}">${p?.status==='online'?'● Online':'● Offline'}</div>
+        </div>
+        <button class="m-close" id="m-close" style="position:static;margin-left:auto">✕</button>
+      </div>
+      <div class="chat-msgs" id="chat-msgs">
+        ${msgs.length===0?`<div style="text-align:center;color:var(--text3);font-size:12px;padding:24px">Start the conversation 👋</div>`:''}
+        ${msgs.map(m=>`
+          <div style="display:flex;flex-direction:column;align-items:${m.from==='me'?'flex-end':'flex-start'}">
+            <div class="cmsg ${m.from==='me'?'me':'them'}">${m.text}</div>
+            <div class="ctime" style="padding:0 4px">${m.time}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="chat-in">
+        <input class="fi" id="chat-input" placeholder="${S.lang==='hi'?'संदेश लिखें...':'Type a message...'}" style="flex:1" />
+        <button class="btn btn-p btn-sm" id="chat-send">${S.lang==='hi'?'भेजें':'Send'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderPayModal() {
+  return `
+  <div class="overlay" id="m-overlay">
+    <div class="modal" style="text-align:center">
+      <button class="m-close" id="m-close">✕</button>
+      <div style="font-size:48px;margin-bottom:10px">💸</div>
+      <div class="m-title">Mock UPI Payment</div>
+      <div class="m-sub">Simulated · No real money</div>
+      <div style="background:var(--bg3);border-radius:var(--r-sm);padding:14px;margin:14px 0;text-align:left">
+        <div style="display:flex;justify-content:space-between;margin-bottom:7px"><span style="color:var(--text2);font-size:13px">Amount</span><b>₹${S.orderAmount||500}</b></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:7px"><span style="color:var(--text2);font-size:13px">To UPI</span><span style="font-family:monospace;font-size:12px">${S.connectedUser?.phone||'9XXXXX'}@cash2upi</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--text2);font-size:13px">Fee</span><span style="color:var(--red)">₹${mockFee(parseInt(S.orderAmount)||0)}</span></div>
+      </div>
+      <button class="btn btn-p btn-full" id="confirm-pay">✅ Confirm Payment</button>
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════
+// MAP DRAWING
+// ════════════════════════════════════════════════════════
+function drawMap() {
+  const grid = document.getElementById('map-grid');
+  if (!grid) return; 
+  // Build heat from seed users
+  const W=18, H=10;
+  const cells = Array(H).fill(0).map(()=>Array(W).fill(0));
+  // hotspots from seeded data
+  const spots = [[4,3,0.9],[9,5,1],[14,3,.75],[6,7,.8],[12,6,.6],[3,5,.5],[16,2,.6],[8,2,.7]];
+  spots.forEach(([cx,cy,i])=>{
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+      const d=Math.sqrt((x-cx)**2+(y-cy)**2);
+      cells[y][x]=Math.min(1,cells[y][x]+i*Math.max(0,1-d/4));
+    }
+  });
+  const colors=['#f0fdf4','#bbf7d0','#86efac','#4ade80','#22c55e','#16a34a'];
+  let html='';
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+    const v=cells[y][x];
+    const ci=Math.min(5,Math.floor(v*6));
+    // mark "you" at center
+    const isYou=x===9&&y===5;
+    const c=isYou?'#3b82f6':colors[ci];
+    html+=`<div class="mc" style="background:${c};${isYou?'border-radius:50%;outline:2px solid #1d4ed8':''};"></div>`;
+  }
+  grid.innerHTML=html;
+}
+
+// ════════════════════════════════════════════════════════
+// BINDINGS
+// ════════════════════════════════════════════════════════
+function bindLogin() {
+  const toggleBtn = document.getElementById('toggle-auth');
+  if (toggleBtn) toggleBtn.onclick = () => { S.authMode = S.authMode==='login'?'signup':'login'; render(); };
+
+  const authBtn = document.getElementById('auth-btn');
+  if (authBtn) authBtn.onclick = doAuth;
+
+  ['li-phone','li-pass','su-name'].forEach(id=>{
+    const el = document.getElementById(id);
+    if (el) el.onkeypress = e => { if(e.key==='Enter') doAuth(); };
+  });
+}
+
+async function doAuth() {
+  const phone = document.getElementById('li-phone')?.value?.trim();
+  const pass = document.getElementById('li-pass')?.value?.trim();
+  const name = document.getElementById('su-name')?.value?.trim();
+  const errPhone = document.getElementById('err-phone');
+  const errPass = document.getElementById('err-pass');
+  const errName = document.getElementById('err-name');
+  const authErr = document.getElementById('auth-err');
+
+  // clear
+  [errPhone,errPass,errName,authErr].forEach(e=>e&&(e.className='ferr'));
+
+  if (S.authMode==='signup') {
+    if (!name||name.length<2) { if(errName){errName.textContent='Enter your full name.';errName.className='ferr show';} return; }
+  }
+  if (!phone||phone.length!==10||isNaN(phone)) { if(errPhone){errPhone.textContent='Enter a valid 10-digit number.';errPhone.className='ferr show';} return; }
+  if (!pass||pass.length<6) { if(errPass){errPass.textContent=S.authMode==='signup'?'Min. 6 characters required.':'Enter your password.';errPass.className='ferr show';} return; }
+
+  let result;
+  if (S.authMode==='signup') {
+    // Try real API first, fallback to mock
+    const apiRes = await apiCall('POST','/auth/signup',{name,phone,password:pass});
+    result = apiRes.ok ? apiRes : mockSignup(name, phone, pass);
+  } else {
+    const apiRes = await apiCall('POST','/auth/login',{phone,password:pass});
+    result = apiRes.ok ? apiRes : mockLogin(phone, pass);
+  }
+
+  if (!result.ok) {
+    if(authErr){authErr.textContent=result.error||'Something went wrong.';authErr.className='ferr show';}
+    return;
+  }
+
+  authToken = result.data.token;
+  S.user = result.data.user;
+  S.walletBalance = result.data.user.wallet || 0;
+  S.page = 'dashboard';
+  S.historyData = [];
+  toast(`Welcome, ${S.user.name}! 👋`);
+  render();
+}
+
+function bindAll() {
+  // Nav
+  document.querySelectorAll('[data-pg]').forEach(b=>{
+    b.onclick=()=>{S.page=b.dataset.pg;render()};
+  });
+
+  // Topbar
+  const themeBtn=document.getElementById('tb-theme');
+  if(themeBtn) themeBtn.onclick=()=>{S.theme=S.theme==='dark'?'light':'dark';render()};
+  const langBtn=document.getElementById('tb-lang');
+  if(langBtn) langBtn.onclick=()=>{S.lang=S.lang==='en'?'hi':'en';render()};
+  const logoutBtn=document.getElementById('tb-logout');
+  if(logoutBtn) logoutBtn.onclick=doLogout;
+
+  // Dashboard
+  document.querySelectorAll('.mchip').forEach(c=>{
+    c.onclick=()=>{S.orderMode=c.dataset.mode;S.orderAmountErr='';render()};
+  });
+  bindAmountInput('d-amount');
+  const dFind=document.getElementById('d-find');
+  if(dFind) dFind.onclick=()=>{
+    if(validateAmount()) { S.page='match'; S.matchResults=[]; render(); setTimeout(doMatch,100); }
+  };
+
+  // Match page
+  bindAmountInput('m-amount');
+  const runMatch=document.getElementById('run-match');
+  if(runMatch) runMatch.onclick=()=>validateAmount()&&doMatch();
+  const mDist=document.getElementById('m-dist');
+  if(mDist) mDist.onchange=()=>S.filterDist=parseInt(mDist.value);
+  const mTrust=document.getElementById('m-trust');
+  if(mTrust) mTrust.onchange=()=>S.filterTrust=mTrust.value;
+
+  // Connect / Chat buttons
+  document.querySelectorAll('[data-connect]').forEach(b=>{
+    b.onclick=()=>{
+      S.connectedUser={
+        phone:b.dataset.connect,
+        name:b.dataset.uname,
+        distance:b.dataset.udist,
+        avatar:b.dataset.uname?.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2),
+        status:'online',
+      };
+      render();
+      toast(`✅ Connected with ${b.dataset.uname}`);
+    };
+  });
+  document.querySelectorAll('[data-chat]').forEach(b=>{
+    b.onclick=()=>{
+      S.chatPartner={
+        phone:b.dataset.chat, id:b.dataset.chat,
+        name:b.dataset.uname, distance:b.dataset.udist,
+        avatar:b.dataset.uname?.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2),
+        status:'online',
+      };
+      S.modal='chat';
+      render();
+      bindChat();
+    };
+  });
+
+  const openOTP=document.getElementById('open-otp-btn');
+  if(openOTP) openOTP.onclick=()=>{
+    S.activeOTP=mockOTP();
+    S.otpStep=1;
+    S.modal='otp';
+    S.otpDigits=['','','','','',''];
+    render();
+    bindOTP();
+  };
+  const openChatMatch=document.getElementById('open-chat-match');
+  if(openChatMatch) openChatMatch.onclick=()=>{
+    S.chatPartner={...S.connectedUser,id:S.connectedUser?.phone};
+    S.modal='chat';render();bindChat();
+  };
+  const cancelMatch=document.getElementById('cancel-match');
+  if(cancelMatch) cancelMatch.onclick=()=>{
+    S.connectedUser=null;S.matchResults=[];
+    addHistory('cancelled');
+    render();toast('Exchange cancelled');
+  };
+
+  // History tabs
+  document.querySelectorAll('[data-htab]').forEach(b=>{
+    b.onclick=()=>{S.historyTab=b.dataset.htab;render()};
+  });
+
+  // Wallet
+  const wAdd=document.getElementById('w-add');
+  if(wAdd) wAdd.onclick=()=>{
+    const a=parseInt(prompt('Enter amount to add (₹):','200')||'0');
+    if(a>0){S.walletBalance+=a;toast(`₹${a} added to wallet`);render();}
+  };
+  const wWith=document.getElementById('w-withdraw');
+  if(wWith) wWith.onclick=()=>{
+    if(S.walletBalance<50){toast('Min ₹50 required to withdraw');return;}
+    toast('Withdrawal initiated — mock mode');
+  };
+  const mockPay=document.getElementById('mock-pay-btn');
+  if(mockPay) mockPay.onclick=()=>{
+    const a=parseInt(document.getElementById('mock-pay-amt')?.value||'0');
+    if(!a||a<1){toast('Enter a valid amount');return;}
+    S.orderAmount=a;S.modal='pay';render();bindModal();
+  };
+
+  // Settings
+  const stDark=document.getElementById('st-dark');
+  if(stDark) stDark.onclick=()=>{S.theme=S.theme==='dark'?'light':'dark';render()};
+  const stEn=document.getElementById('st-en');
+  if(stEn) stEn.onclick=()=>{S.lang='en';render()};
+  const stHi=document.getElementById('st-hi');
+  if(stHi) stHi.onclick=()=>{S.lang='hi';render()};
+  document.querySelectorAll('[data-notif]').forEach(b=>{
+    b.onclick=()=>{S.notif[b.dataset.notif]=!S.notif[b.dataset.notif];render()};
+  });
+  const stPOnline=document.getElementById('st-ponline');
+  if(stPOnline) stPOnline.onclick=()=>{S.privOnline=!S.privOnline;render()};
+  const stPLoc=document.getElementById('st-ploc');
+  if(stPLoc) stPLoc.onclick=()=>{S.privLoc=!S.privLoc;render()};
+  const stLogout=document.getElementById('st-logout');
+  if(stLogout) stLogout.onclick=doLogout;
+
+  bindModal();
+}
+
+function bindAmountInput(id) {
+  const el=document.getElementById(id);
+  if(!el) return;
+  el.oninput=()=>{
+    const v=parseInt(el.value);
+    S.orderAmount=el.value;
+    if(!el.value) { S.orderAmountErr=''; render(); return; }
+    if(v>2000) { S.orderAmountErr=T('amtErr'); render(); return; }
+    if(v<1) { S.orderAmountErr=T('amtRequired'); render(); return; }
+    S.orderAmountErr='';
+    render();
+  };
+}
+
+function validateAmount() {
+  if(!S.orderAmount){S.orderAmountErr=T('amtRequired');render();return false;}
+  const v=parseInt(S.orderAmount);
+  if(v>2000){S.orderAmountErr=T('amtErr');render();return false;}
+  if(v<1){S.orderAmountErr=T('amtRequired');render();return false;}
+  return true;
+}
+
+function bindModal() {
+  const mc=document.getElementById('m-close');
+  if(mc) mc.onclick=closeModal;
+  const ov=document.getElementById('m-overlay');
+  if(ov) ov.onclick=e=>{if(e.target===ov)closeModal();};
+
+  // OTP inputs
+  [0,1,2,3,4,5].forEach(i=>{
+    const b=document.getElementById(`otp-${i}`);
+    if(!b) return;
+    b.oninput=()=>{
+      S.otpDigits[i]=b.value;
+      if(b.value&&i<5) document.getElementById(`otp-${i+1}`)?.focus();
+    };
+    b.onkeydown=e=>{
+      if(e.key==='Backspace'&&!b.value&&i>0) document.getElementById(`otp-${i-1}`)?.focus();
+    };
+  });
+  const verifyBtn=document.getElementById('otp-verify');
+  if(verifyBtn) verifyBtn.onclick=doVerifyOTP;
+
+  // Chat in modal
+  const chatSend=document.getElementById('chat-send');
+  if(chatSend) chatSend.onclick=sendChat;
+  const chatIn=document.getElementById('chat-input');
+  if(chatIn) chatIn.onkeypress=e=>{if(e.key==='Enter')sendChat();};
+
+  // Pay
+  const confirmPay=document.getElementById('confirm-pay');
+  if(confirmPay) confirmPay.onclick=()=>{
+    toast('✅ Payment sent (Mock UPI)');
+    const fee=mockFee(parseInt(S.orderAmount)||0);
+    S.walletBalance=Math.max(0,S.walletBalance-fee);
+    closeModal();
+  };
+}
+
+function bindOTP() { bindModal(); }
+function bindChat() { bindModal(); scrollChatToBottom(); }
+
+function closeModal() { S.modal=null; S.otpStep=0; render(); }
+
+function doVerifyOTP() {
+  const entered=S.otpDigits.join('');
+  if(entered.length<6){
+    const e=document.getElementById('otp-err');
+    if(e){e.textContent='Enter all 6 digits';e.className='ferr show';}
+    return;
+  }
+  // In mock mode accept any 6-digit input; in real mode compare with S.activeOTP
+  if(entered!==S.activeOTP) {
+    const e=document.getElementById('otp-err');
+    if(e){e.textContent='Incorrect OTP. Try again.';e.className='ferr show';}
+    return;
+  }
+  S.otpStep=2;
+  const isReq=S.orderMode==='needs-cash'||S.orderMode==='needs-upi';
+  const fee=isReq?mockFee(parseInt(S.orderAmount)||0):0;
+  if(isReq) S.walletBalance=Math.max(0,S.walletBalance-fee);
+  addHistory('completed');
+  render();
+  bindModal();
+  toast('🎉 Exchange complete! Transaction recorded.');
+}
+
+function addHistory(status) {
+  const modes={
+    'needs-cash':'UPI → Cash','gives-cash':'Cash → UPI',
+    'needs-upi':'Cash → UPI','gives-upi':'UPI → Cash',
+  };
+  const isReq=S.orderMode==='needs-cash'||S.orderMode==='needs-upi';
+  const fee=isReq?mockFee(parseInt(S.orderAmount)||0):0;
+  S.historyData.unshift({
+    id:'TXN'+Math.floor(Math.random()*90000+10000),
+    type:modes[S.orderMode]||'Exchange',
+    partner:S.connectedUser?.name||'Unknown',
+    amount:parseInt(S.orderAmount)||0,
+    fee,status,
+    time:'Just now',
+  });
+}
+
+function sendChat() {
+  const inp=document.getElementById('chat-input');
+  const text=inp?.value?.trim();
+  if(!text||!S.chatPartner) return;
+  const pid=S.chatPartner.id||S.chatPartner.phone;
+  if(!S.chatRooms[pid]) S.chatRooms[pid]=[];
+  const now=new Date();
+  const time=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  S.chatRooms[pid].push({from:'me',text,time});
+  render();
+  bindChat();
+  // Smart reply after 900–1600ms
+  const dist=S.chatPartner.distance||'350';
+  setTimeout(()=>{
+    S.chatRooms[pid].push({from:'them',text:smartReply(text,dist),time});
+    render();
+    bindChat();
+  },900+Math.random()*700);
+}
+
+function scrollChatToBottom() {
+  const el=document.getElementById('chat-msgs');
+  if(el) el.scrollTop=el.scrollHeight;
+}
+
+async function doMatch() {
+  if(!validateAmount()) return;
+  S.matchLoading=true;
+  S.matchResults=[];
+  render();
+  // Try real API
+  const apiRes=await apiCall('GET',`/users/nearby?distance=${S.filterDist}&trust=${S.filterTrust}&role=${S.orderMode}`);
+  if(apiRes.ok) {
+    S.matchResults=apiRes.data.users.map(u=>({...u,_phone:u.phone}));
+  } else {
+    // mock
+    const res=mockNearbyUsers(S.user?.phone,S.filterDist,S.filterTrust,S.orderMode);
+    S.matchResults=res.users;
+  }
+  S.matchLoading=false;
+  if(S.matchResults.length===0) toast(T('noResults'));
+  else toast(`Found ${S.matchResults.length} traders within ${S.filterDist}m`);
+  render();
+}
+
+function doLogout() {
+  apiCall('POST','/auth/logout');
+  authToken=null;
+  S.user=null;S.page='login';S.authMode='login';
+  S.matchResults=[];S.connectedUser=null;S.historyData=[];
+  S.chatRooms={};S.walletBalance=0;
+  render();
+}
+
+// ════════════════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════════════════
+function toast(msg) {
+  const t=document.createElement('div');
+  t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2800);
+}
+
+// ════════════════════════════════════════════════════════
+// BOOT
+// ════════════════════════════════════════════════════════
+render();
+</script>
+</body>
+</html>
